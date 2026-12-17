@@ -1,0 +1,18 @@
+{
+    "name": "discord-cleaner",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Deletes your own Discord messages, cleans up friends and group DMs, saves your notes. Local web UI and CLI.",
+    "license": "UNLICENSED",
+    "main": "src/backend/clean.js",
+    "scripts": {
+        "start": "node src/backend/ui.js",
+        "clean": "node src/backend/cli.js",
+        "scrape": "node src/backend/scrape.js",
+        "view": "node src/backend/viewer.js",
+        "test": "node --test test/*.test.js"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

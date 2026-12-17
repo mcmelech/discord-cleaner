@@ -1,0 +1,5 @@
+.env
+.clean-*.json*
+notes-*.txt
+.package-dms.json
+chats/

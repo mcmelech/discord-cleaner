@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Saved chats</title>
+    <link rel="stylesheet" href="/assets/styles/chat.css">
+    <link rel="stylesheet" href="/assets/styles/reader.css">
+    <script src="/assets/scripts/reader.client.js" defer></script>
+</head>
+<body>
+    <div class="app">
+        <nav class="rail" aria-label="Apps">
+            <div class="rail-item">
+                <span class="pill"></span>
+                <button type="button" class="rail-btn" id="home" aria-current="true" aria-label="Saved chats" title="Saved chats">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>
+                </button>
+            </div>
+        </nav>
+
+        <nav class="sidebar" aria-labelledby="chats-head">
+            <h1 class="side-head" id="chats-head">Saved chats</h1>
+            <div class="tools">
+                <input type="search" id="filter" placeholder="Find a chat" aria-label="Find a chat" autocomplete="off">
+            </div>
+            <ul class="list" id="chats" aria-label="Saved chats"></ul>
+            <p class="empty" id="chats-empty" hidden></p>
+        </nav>
+
+        <main class="main">
+            <header class="main-head">
+                <span class="glyph" id="glyph" aria-hidden="true">@</span>
+                <h2 class="chat-title" id="title"></h2>
+                <span class="head-info" id="info"></span>
+                <button type="button" class="icon-btn members-btn" id="members-toggle" aria-pressed="false" aria-label="Show members" title="Members">
+                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7.5 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1v-1Zm17.5 1v-1c0-2-1-3.8-2.6-5.1 3.6.2 6.1 2.4 6.1 5.1v1h-3.5Z"/></svg>
+                </button>
+                <div class="search-box" role="search">
+                    <input type="search" id="q" placeholder="Search" aria-label="Search messages (from:name, in:all)" maxlength="320" autocomplete="off">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+                    <div class="hints" id="hints" hidden>
+                        <p class="hints-head">Search options</p>
+                        <button type="button" class="hint" data-insert="from:"><b>from:</b> <span>user</span></button>
+                        <button type="button" class="hint" data-insert="in:all "><b>in:</b> <span>all or this</span></button>
+                    </div>
+                </div>
+            </header>
+
+            <section class="messages" id="messages" tabindex="0" aria-label="Messages">
+                <div class="welcome" id="welcome" hidden>
+                    <span class="welcome-av avatar" id="welcome-av" aria-hidden="true"></span>
+                    <h3 id="welcome-name"></h3>
+                    <p id="welcome-text"></p>
+                </div>
+                <p class="status" id="status" role="status"></p>
+                <ol class="msgs" id="list"></ol>
+            </section>
+
+            <div class="present" id="present" hidden>
+                <span>You're viewing older messages</span>
+                <button type="button" id="jump-present">Jump to present</button>
+            </div>
+            <p class="composer">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg>
+                <span>This is a saved copy: read only</span>
+            </p>
+        </main>
+
+        <aside class="panel" aria-label="Members and search results">
+            <section class="members" id="members" aria-labelledby="members-head">
+                <h2 class="panel-label" id="members-head">Members</h2>
+                <ul class="people" id="people"></ul>
+            </section>
+
+            <section class="results-panel" id="search-panel" aria-labelledby="results-count" hidden>
+                <div class="results-head">
+                    <h2 id="results-count" role="status">Searching…</h2>
+                    <button type="button" class="icon-btn" id="close-results" aria-label="Close search" title="Close (Esc)">×</button>
+                </div>
+                <div class="tabs" role="group" aria-label="Search in">
+                    <button type="button" class="tab" id="scope-chat" aria-pressed="true">This chat</button>
+                    <button type="button" class="tab" id="scope-all" aria-pressed="false">All chats</button>
+                </div>
+                <div class="results" id="results" aria-label="Search results"></div>
+            </section>
+        </aside>
+    </div>
+</body>
+</html>

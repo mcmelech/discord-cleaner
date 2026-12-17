@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Discord cleaner: sign in</title>
+    <link rel="stylesheet" href="/assets/styles/ui.css">
+</head>
+<body class="login">
+    <main class="login-card">
+        <section class="login-main">
+            <h1>Welcome!</h1>
+            <p class="login-sub">Paste your Discord token to get started.</p>
+
+            <form id="login-form" novalidate>
+                <!-- like Discord, an error shows inside the label: "TOKEN - Discord rejected that token" -->
+                <label for="token"><span id="token-name">Token</span><span class="login-required" aria-hidden="true"> *</span><span class="login-error" id="login-error" role="alert"></span></label>
+                <div class="login-field">
+                    <input type="password" id="token" name="token" autocomplete="off" spellcheck="false" required aria-labelledby="token-name" aria-describedby="login-error login-help">
+                    <button type="button" class="link" id="show" aria-pressed="false">Show</button>
+                </div>
+                <button type="submit" class="btn primary login-submit" id="submit">Save and continue</button>
+            </form>
+
+            <p class="login-note">It's checked with Discord, then saved to <code>.env</code> in the tool's folder. It never leaves your computer otherwise. Anyone with your token can use your account: don't share it.</p>
+        </section>
+
+        <aside class="login-aside" id="login-help">
+            <div class="login-art" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="88" height="88"><path fill="currentColor" d="M7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm5.65-4A6 6 0 1 0 12.65 14H17v4h4v-4h2v-4h-10.35Z"/></svg>
+            </div>
+            <h2>Where's my token?</h2>
+            <ol>
+                <li>Open Discord in your browser and sign in.</li>
+                <li>Press <kbd>F12</kbd>, open the <strong>Network</strong> tab and reload the page.</li>
+                <li>Click any request to <code>discord.com/api</code> and copy the <strong>Authorization</strong> request header.</li>
+            </ol>
+        </aside>
+    </main>
+    <script src="/assets/scripts/login.client.js"></script>
+</body>
+</html>
