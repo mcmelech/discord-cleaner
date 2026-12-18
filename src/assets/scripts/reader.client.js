@@ -13,7 +13,7 @@
 const KEY = new URLSearchParams(location.search).get('key') ?? '';
 const PAGE = 100;
 const NEAR = 300; // px from the top or bottom that loads the next page
-const RETRY_AFTER = 2000; // a failed "load more" waits this long before the next scroll tries again
+const RETRY_AFTER = 2000; // a failed "load more" tries again after this long
 const DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const FULL = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const CLOCK = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -106,6 +106,8 @@ let flashTimer = 0;
 let stick = false;
 // likewise a message jumped to stays in the middle
 let pin = '';
+// where the last scroll left off, to tell scrolling up from down
+let lastTop = 0;
 let searchAll = false;
 
 /** @param {string} text */
@@ -153,6 +155,7 @@ const reveal = article => article.scrollIntoView({ block: article.getBoundingCli
 
 const toBottom = () => {
     scroller.scrollTop = scroller.scrollHeight;
+    lastTop = scroller.scrollTop;
 };
 new ResizeObserver(() => {
     if (stick) toBottom();
@@ -290,8 +293,16 @@ const more = async () => {
 
     try {
         /** @type {Page} */
-        const page = await api('/api/messages', { chat: view.chat, before: top ? view.start : Math.min(view.end + PAGE, view.total), limit: PAGE });
+        const page = await api('/api/messages', { chat: view.chat, before: top ? view.start + 1 : Math.min(view.end + PAGE, view.total), limit: PAGE + 1 });
         if (mine !== generation) return;
+        // the page overlaps the message at the edge of what's on screen: another one in its place means the save changed
+        // and positions moved, so start over around that message instead of skipping or repeating some
+        const articles = list.querySelectorAll(':scope > li > article');
+        const edge = articles[top ? 0 : articles.length - 1].id.slice(1);
+        if (page.messages.find(msg => msg.position === (top ? view.start : view.end - 1))?.id !== edge) {
+            openChat(view.chat, edge);
+            return;
+        }
         // only what isn't on screen yet (the chat may have grown since)
         const fresh = page.messages.filter(msg => (top ? msg.position < view.start : msg.position >= view.end));
         if (!fresh.length) return;
@@ -318,6 +329,12 @@ const more = async () => {
         if (mine !== generation) return;
         failedAt = Date.now();
         say(`Couldn't load more messages: ${err.message}`);
+        // at the very top no scroll event would come to try again
+        setTimeout(() => {
+            if (mine !== generation) return;
+            failedAt = 0;
+            more();
+        }, RETRY_AFTER);
         return;
     } finally {
         if (mine === generation) busy = false;
@@ -644,8 +661,12 @@ scroller.addEventListener('keydown', event => {
 // Tab to an older link in the list
 list.addEventListener('focusin', () => userScroll(true));
 scroller.addEventListener('scroll', () => {
-    // back at the newest: follow it again
-    if (view.end >= view.total && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 4) stick = true;
+    // down to the newest: follow it again. Not on the way up: the first pixels of a smooth scroll are still this close to it
+    const top = scroller.scrollTop;
+    const atEnd = scroller.scrollHeight - top - scroller.clientHeight < 4;
+    if (top > lastTop && atEnd && view.end >= view.total) stick = true;
+    else if (top < lastTop && !atEnd) stick = false;
+    lastTop = top;
     more();
 }, { passive: true });
 
